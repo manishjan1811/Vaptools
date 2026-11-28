@@ -149,3 +149,9 @@ python3 bugbro.py example.com
 ---
 
 *Install responsibly. These tools are powerful — use them only where you're allowed to. ❤️*
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE) © Manish Jangra · [manishjangra.life](https://manishjangra.life)
