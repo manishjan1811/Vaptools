@@ -4,7 +4,7 @@
 Instead of installing 30+ recon and scanning tools by hand, you run one script and Vaptools sets them
 all up for you — the right way for your system (Linux or macOS), with versions that work together.
 
-It's the companion installer for [**Bugbro**](https://github.com/manishjan1811/Reconbro.sh) (the scanner),
+It's the companion installer for [**Bugbro**](https://github.com/manishjan1811/Bugbro) (the scanner),
 but you can use it on its own too.
 
 > *VAP = Vulnerability Assessment & Pentesting.* Vaptools is the hardened, reliable rewrite of an older
@@ -51,7 +51,7 @@ source build) and falls back automatically if one way isn't available.
 ## Install
 
 ```bash
-git clone https://github.com/manishjan1811/webtools.sh.git vaptools
+git clone https://github.com/manishjan1811/Vaptools.git vaptools
 cd vaptools
 python3 vaptools.py
 ```
@@ -134,7 +134,7 @@ After installing, open a **new terminal** (or re-source your shell profile) so t
 
 Once your tools are installed, point **Bugbro** at a target you're allowed to test:
 
-👉 https://github.com/manishjan1811/Reconbro.sh
+👉 https://github.com/manishjan1811/Bugbro
 
 ```bash
 python3 bugbro.py example.com
