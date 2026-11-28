@@ -1,0 +1,10 @@
+# python
+__pycache__/
+*.pyc
+
+# tool workspace / logs created at runtime
+pentest-tools/
+install.log
+
+# os
+.DS_Store
