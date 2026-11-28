@@ -38,6 +38,12 @@ source build) and falls back automatically if one way isn't available.
 
 ---
 
+## 📸 What it looks like
+
+![Vaptools --help](screenshots/help.png)
+
+---
+
 ## Requirements
 
 - **Linux or macOS**
