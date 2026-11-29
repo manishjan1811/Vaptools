@@ -1,157 +1,298 @@
-# 🧰 Vaptools
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img alt="Vaptools: install 49 web-pentest tools with one command, on Linux and macOS" src="assets/banner-light.svg" width="100%">
+</picture>
 
-**Vaptools is a one-command installer for the web-pentesting toolset.**
-Instead of installing 30+ recon and scanning tools by hand, you run one script and Vaptools sets them
-all up for you — the right way for your system (Linux or macOS), with versions that work together.
+<p align="center">
+  <img alt="Python 3.8 or newer" src="https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white">
+  <img alt="Works on Linux and macOS" src="https://img.shields.io/badge/Linux%20%7C%20macOS-works-555555?logo=linux&logoColor=white">
+  <img alt="49 tools" src="https://img.shields.io/badge/tools-49-2563eb">
+  <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-1f6feb">
+</p>
 
-It's the companion installer for [**Bugbro**](https://github.com/manishjan1811/Bugbro) (the scanner),
-but you can use it on its own too.
+<p align="center">
+  <b>English</b> &nbsp;·&nbsp; <a href="README.hinglish.md">Hinglish me padho</a>
+</p>
 
-> *VAP = Vulnerability Assessment & Pentesting.* Vaptools is the hardened, reliable rewrite of an older
-> installer — it checks that each tool actually works, never breaks your system on `--check`, and tells
-> you clearly what succeeded and what didn't.
+<p align="center">
+  <a href="#-what-is-vaptools">What is it</a> &nbsp;·&nbsp;
+  <a href="#-install-in-3-steps">Install</a> &nbsp;·&nbsp;
+  <a href="#-choose-how-much-to-install">Choose tools</a> &nbsp;·&nbsp;
+  <a href="#-i-want-to">I want to…</a> &nbsp;·&nbsp;
+  <a href="#-problems-and-fixes">Problems</a> &nbsp;·&nbsp;
+  <a href="#-for-experts">For experts</a>
+</p>
+
+> [!CAUTION]
+> **These are security testing tools.** Use them only on systems you own, or where you have written permission:
+> your own websites, bug bounty programs, CTFs and practice labs.
+
+<br>
+
+## 🧰 What is Vaptools?
+
+Setting up security tools by hand takes hours. **Vaptools does it with one command.**
+
+- ⚡ It installs up to **49 free tools** for web security testing
+- ✅ It **starts each tool once** to prove that it really works
+- 🔧 It **fixes** tools that are installed but broken
+- 🔁 You can stop it at any time. Run it again, and it continues where it stopped
+
+Vaptools is made for **[Bugbro](https://github.com/manishjan1811/Bugbro)**, our website scanner. You can also use it on its own.
+
+### What it installs
+
+| Job | Tools |
+|---|---|
+| 🔎 Find sub-websites | subfinder, assetfinder, findomain, amass, puredns |
+| 🟢 Check what is online | httpx, httprobe |
+| 🚪 Find open ports | naabu, nmap, rustscan, masscan |
+| 🔗 Collect links | katana, waybackurls, gauplus, hakrawler, waymore, paramspider |
+| 📜 Read JavaScript | subjs, getJS, LinkFinder, SecretFinder |
+| 🧪 Scan for problems | nuclei, dalfox, sqlmap, kxss, Corsy, subjack |
+| 📂 Find hidden folders | feroxbuster, gobuster |
+| 🧩 Helpers | jq, ripgrep, gf, uro, qsreplace, urldedupe, and more |
+
+<br>
 
 ---
 
-## ⚠️ Please read first
+<br>
 
-These are **security testing tools**. Install and use them only for **authorised testing, bug bounty,
-CTFs, and learning**. Do not use them against systems you don't own or have permission to test.
+## ✅ Before you start
 
----
+| | You need | Notes |
+|:-:|---|---|
+| 💻 | **Linux** or **macOS** | Linux: Ubuntu, Debian, Kali, Fedora, Arch, Alpine or openSUSE. On Windows, use [WSL](https://learn.microsoft.com/windows/wsl/install) |
+| 🍺 | **Homebrew** (Mac only) | Install it from [brew.sh](https://brew.sh) first |
+| 🐍 | **Python 3.8** or newer | Check with `python3 --version` |
+| 🌐 | **Internet** | Vaptools downloads every tool |
+| 🔑 | Your **computer password** | Linux asks for it once (for `sudo`) |
 
-## What it installs
-
-Vaptools installs the popular, well-known tools used for web recon and testing, for example:
-
-- **Subdomains:** subfinder, findomain, assetfinder, amass
-- **Live/HTTP:** httpx, httprobe
-- **Ports:** naabu, rustscan, nmap, masscan
-- **URLs & crawling:** waybackurls, gau+, katana, hakrawler, gf, qsreplace
-- **Params & JS:** arjun, paramspider, subjs, getJS, LinkFinder
-- **Scanners:** nuclei, dalfox, sqlmap, kxss, subjack, Corsy
-- **Secrets:** SecretFinder, and helpers like uro, duplicut, urldedupe
-- …and more.
-
-It picks the best install method for each tool (system package, Go, pip/pipx, prebuilt binary, or
-source build) and falls back automatically if one way isn't available.
+<br>
 
 ---
 
-## 📸 What it looks like
+<br>
+
+## 🚀 Install in 3 steps
+
+### Step 1 · Open the Terminal
+
+- **Mac:** press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type **Terminal**, then press <kbd>Enter</kbd>
+- **Linux:** press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>
+
+### Step 2 · Download Vaptools
+
+```bash
+git clone https://github.com/manishjan1811/Vaptools.git
+cd Vaptools
+```
+
+> [!TIP]
+> **No git?** Click the green **`<> Code`** button on this page, then **Download ZIP**, and open the ZIP.
+> In the Terminal, type `cd` and one space, drag the **`Vaptools-main`** folder into the Terminal, and press <kbd>Enter</kbd>.
+
+### Step 3 · Run it
+
+```bash
+python3 vaptools.py
+```
+
+The first run can take a long time, because it downloads and builds many tools. When it ends, you see a summary like this:
+
+<p align="center"><img alt="Vaptools summary: every tool with a green tick, and 14 of 14 tools installed and healthy" src="screenshots/check.png" width="680"></p>
+
+| You see | It means |
+|:-:|---|
+| 🟢 ✔ **green** | Installed and working |
+| 🔴 ✘ **red** | Failed. See [Problems and fixes](#-problems-and-fixes) |
+| ⚪ ○ **grey** | Skipped, because you did not choose it |
+
+> [!IMPORTANT]
+> **When it finishes, close the Terminal and open a new one.** Only then can your computer find the new tools.
+
+> [!WARNING]
+> On **Ubuntu, Debian and Kali**, Vaptools first updates **all** your system packages (`apt update` and `apt upgrade`).
+> If you don't want that, run `python3 vaptools.py --no-system-packages` instead.
+> On a **Mac**, never use `sudo` with Vaptools. Homebrew does not work as the admin user.
+
+<br>
+
+---
+
+<br>
+
+## 📦 Choose how much to install
+
+| Choice | Tools | Command |
+|---|:-:|---|
+| 🟢 **Lite**: only the basics | 5 | `python3 vaptools.py --profile lite` |
+| 🔵 **Recon**: what Bugbro needs most | 14 | `python3 vaptools.py --profile recon` |
+| 🟣 **Full**: everything (default) | 49 | `python3 vaptools.py` |
+| 📝 **Pick from a list** | you choose | `python3 vaptools.py --tui` |
+
+<br>
+
+---
+
+<br>
+
+## 🧭 I want to…
+
+| I want to… | Run this |
+|---|---|
+| See what is installed (changes nothing) | `python3 vaptools.py --check` |
+| See all 49 tools and their groups | `python3 vaptools.py --list` |
+| Install without any questions | `python3 vaptools.py --yes` |
+| Install only some tools | `python3 vaptools.py --only httpx,nuclei` |
+| Fix a broken tool | Run `python3 vaptools.py` again. It repairs broken tools |
+| Remove some tools | `python3 vaptools.py --uninstall nuclei,dalfox` |
+| See the plan, without installing | `python3 vaptools.py --dry-run` |
+
+### Where things go
+
+| What | Where |
+|---|---|
+| The tools (commands) | `/usr/local/bin` (on a Mac: Homebrew's `bin` folder) |
+| Source code and Python environments | `~/tools` |
+| A full log of every command | `~/tools/install.log` |
+| Go and Rust paths | Added to `~/.bashrc`, `~/.zshrc` and `~/.profile` |
+
+<br>
+
+---
+
+<br>
+
+## 🆘 Problems and fixes
+
+<details>
+<summary>❌ <b>"command not found" after the install</b></summary>
+<br>
+
+Close the Terminal and open a new one. Or run `source ~/.zshrc` (Mac) or `source ~/.bashrc` (Linux).
+
+</details>
+
+<details>
+<summary>❌ <b>A tool shows a red ✘</b></summary>
+<br>
+
+1. Run `python3 vaptools.py` again. Many failures are network problems, and a second run fixes them.
+2. Still red? See the details for only that tool: `python3 vaptools.py --only <tool> -v`
+3. Every command is also written to `~/tools/install.log`.
+
+</details>
+
+<details>
+<summary>❌ <b>Mac: "Homebrew not found" or "Homebrew refuses to run as root"</b></summary>
+<br>
+
+- Install Homebrew from [brew.sh](https://brew.sh), open a new Terminal, then run Vaptools again.
+- Don't type `sudo` before `python3 vaptools.py` on a Mac.
+
+</details>
+
+<details>
+<summary>❌ <b>Linux: "Could not get lock" or "dpkg was interrupted"</b></summary>
+<br>
+
+Another update is running, or an old one stopped halfway. Wait for it to finish, or run:
+
+```bash
+sudo dpkg --configure -a && sudo apt-get -f install
+```
+
+Then run Vaptools again.
+
+</details>
+
+<details>
+<summary>🐢 <b>It is slow, or the internet stopped</b></summary>
+<br>
+
+Vaptools retries by itself. You can press <kbd>Ctrl</kbd> + <kbd>C</kbd> at any time. Run the same command again later, and it continues where it stopped.
+
+</details>
+
+<br>
+
+---
+
+<br>
+
+## 🧑‍💻 For experts
+
+<details>
+<summary><b>All options</b></summary>
+<br>
+
+| Option | What it does |
+|---|---|
+| `--check` | Read-only audit: installed, missing or broken. Changes nothing |
+| `--dry-run` | Print the commands that would run. Runs nothing |
+| `--list` | Show the tool catalog and the profiles of each tool |
+| `--repair` | Quick fix for key tools only (naabu, arjun, subfinder, assetfinder, uro, SecretFinder launcher, gf patterns). A normal run heals everything |
+| `--uninstall a,b` | Remove the named tools (binary, virtualenv and source) |
+| `--prune` | Delete old repos and virtualenvs that are not in the catalog |
+| `--profile lite\|recon\|full` | How many tools to install (default: `full`) |
+| `--tui` | Interactive checklist to pick tools |
+| `--only a,b` | Install or check only these tools (names as in `--list`) |
+| `--tools-dir DIR` | Workspace for sources and virtualenvs (default: `~/tools`) |
+| `--bin-dir DIR` | Where commands go (default: `/usr/local/bin`; Homebrew's `bin` on macOS). Use `~/.local/bin` to install without sudo |
+| `--no-system-packages` | Never run apt, brew, dnf and so on. Only Go, pip, source and binary tools |
+| `-y`, `--yes` | Accept the defaults, ask nothing |
+| `--no-verify` | Skip the health check of installed tools (faster re-run) |
+| `-v`, `--verbose` | Show the raw output of every command |
+| `--json` | Print only a machine-readable result |
+| `--no-color` | Plain output (also honours `NO_COLOR`) |
 
 ![Vaptools --help](screenshots/help.png)
 
----
+</details>
 
-## Requirements
-
-- **Linux or macOS**
-- **Python 3.8+**
-- A package manager it can use: `apt`, `dnf`, `pacman`, `apk`, `zypper`, or **Homebrew** on macOS
-- Internet access
-- `sudo` (for system packages) — it asks once and remembers for the run
-
----
-
-## Install
+<details>
+<summary><b>Pin tool versions</b></summary>
+<br>
 
 ```bash
-git clone https://github.com/manishjan1811/Vaptools.git vaptools
-cd vaptools
-python3 vaptools.py
+PIN_nuclei=v3.4.0 python3 vaptools.py --only nuclei      # pin one Go tool
+PINS_FILE=pins.json python3 vaptools.py                  # pin many: {"nuclei": "v3.4.0", "httpx": "v1.6.9"}
 ```
 
-That's it. Grab a coffee — the first run can take a while because it's building/downloading many tools.
-When it finishes you'll get a clear summary table of what's **OK**, **skipped**, or **failed**.
+A `pins.json` file next to `vaptools.py` is used by default. `AQUATONE_VER`, `RUSTSCAN_VER` and `FINDOMAIN_VER` pin the special binaries.
+
+</details>
+
+<details>
+<summary><b>Exit codes</b></summary>
+<br>
+
+| Code | Meaning |
+|:-:|---|
+| `0` | Everything is OK |
+| `1` | Something failed, is broken or is missing |
+| `2` | Fatal problem (sudo, wrong options) |
+| `3` | No network |
+| `130` | Stopped with <kbd>Ctrl</kbd> + <kbd>C</kbd> |
+
+</details>
+
+<br>
 
 ---
 
-## Common commands
+<br>
 
-```bash
-# install everything (default)
-python3 vaptools.py
+## 👉 Next: scan a website with Bugbro
 
-# just check what's installed — changes nothing
-python3 vaptools.py --check
+Your tools are ready. **[Bugbro](https://github.com/manishjan1811/Bugbro)** uses them to check a website for common security problems, with a simple web page that shows every command it runs.
 
-# install a smaller set
-python3 vaptools.py --profile lite      # the essentials
-python3 vaptools.py --profile recon     # recon-focused set
-python3 vaptools.py --profile full      # everything (default)
+<br>
 
-# pick tools interactively
-python3 vaptools.py --tui
-
-# install only specific tools
-python3 vaptools.py --only httpx,nuclei,subfinder
-
-# see what WOULD happen, without installing
-python3 vaptools.py --dry-run
-
-# fix a broken/partial install
-python3 vaptools.py --repair
-
-# remove tools
-python3 vaptools.py --uninstall nuclei,dalfox
-```
-
-### Useful options
-
-| Option | Meaning |
-|--------|---------|
-| `--check` | Audit only — never installs or changes anything |
-| `--profile lite\|recon\|full` | How many tools to install (default: `full`) |
-| `--tui` | Interactive checkbox menu to pick tools |
-| `--only a,b,c` | Install just these tools |
-| `--dry-run` | Show the plan without doing it |
-| `--repair` | Re-link / reinstall anything broken |
-| `--uninstall a,b` | Remove specific tools |
-| `--prune` | Remove old/unused repos and virtualenvs |
-| `--no-system-packages` | Don't touch `apt`/`brew` (use only Go/pip/binaries) |
-| `--tools-dir PATH` | Where to keep source builds & virtualenvs |
-| `--yes` | Don't ask questions — accept defaults |
-
-See all options with `python3 vaptools.py --help`.
-
----
-
-## Where things go
-
-- Command-line tools are linked into a `bin` directory on your `PATH` (usually `/usr/local/bin`).
-- Source builds and Python virtualenvs live under the tools directory (default `~/pentest-tools`, or `--tools-dir`).
-- A full log of the run is saved to `<tools-dir>/install.log`.
-
-After installing, open a **new terminal** (or re-source your shell profile) so the new tools are on your `PATH`.
-
----
-
-## Troubleshooting
-
-- **"command not found" after install** — open a new terminal, or run `source ~/.bashrc` / `source ~/.zshrc`.
-- **A tool failed** — re-run with `python3 vaptools.py --repair`, or `--only <tool>` to retry just that one.
-- **No package manager found (macOS)** — install [Homebrew](https://brew.sh) first, then re-run.
-- **Behind a proxy / slow network** — Vaptools retries automatically; just run it again if something times out.
-
----
-
-## Then what?
-
-Once your tools are installed, point **Bugbro** at a target you're allowed to test:
-
-👉 https://github.com/manishjan1811/Bugbro
-
-```bash
-python3 bugbro.py example.com
-```
-
----
-
-*Install responsibly. These tools are powerful — use them only where you're allowed to. ❤️*
-
----
-
-## License
-
-Released under the [MIT License](LICENSE) © Manish Jangra · [manishjangra.life](https://manishjangra.life)
+<p align="center">
+  Install responsibly. These tools are powerful, so use them only where you are allowed to. ❤️
+  <br><br>
+  Released under the <a href="LICENSE">MIT License</a> © Manish Jangra · <a href="https://manishjangra.life">manishjangra.life</a>
+</p>
