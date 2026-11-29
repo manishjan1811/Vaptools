@@ -174,6 +174,22 @@ class CheckModeOutdated(unittest.TestCase):
         self.assertEqual(rows["dalfox"]["status"], "OK", rows)
         self.assertEqual(rc, 0)
 
+    def test_homebrew_managed_tools_are_left_to_brew(self):
+        # A binary that lives in a Homebrew Cellar is never replaced by hand (that would write through
+        # the symlink into the Cellar); `brew upgrade` keeps it current, so it is not flagged.
+        with tempfile.TemporaryDirectory() as d:
+            cellar = Path(d) / "Cellar" / "dalfox" / "1.2.0" / "bin"
+            cellar.mkdir(parents=True)
+            fake_tool(cellar, "dalfox", "Usage: dalfox [flags]", "v1.2.0")
+            bindir = Path(d) / "bin"
+            bindir.mkdir()
+            (bindir / "dalfox").symlink_to(cellar / "dalfox")
+            r = run_script("--check", "--json", "--only", "dalfox", "--bin-dir", str(bindir),
+                           env={"PATH": f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}"})
+            data = json.loads(r.stdout[r.stdout.index("{"):])
+            row = {x["tool"]: x for x in data["summary"]}["dalfox"]
+            self.assertEqual(row["status"], "OK", row)
+
     def test_getjs_v1_vs_v2(self):
         rc, rows = self.check({"getJS": ("Usage of getJS:\n  -input string\n  -complete", "")})
         self.assertEqual(rows["getJS"]["status"], "OUTDATED", rows)

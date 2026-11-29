@@ -1664,6 +1664,14 @@ def outdated_reason(name: str) -> Optional[str]:
     """Installed but outdated (or not the pinned version)? Read-only; never changes anything."""
     if DRY_RUN or args.no_verify:
         return None
+    p = which_plus(name)
+    try:
+        if p and "/Cellar/" in os.path.realpath(p):
+            # Homebrew keeps its own formulae current (`brew upgrade`), and pins are for Go installs.
+            # Replacing a Homebrew-managed binary by hand would write through its symlink into the Cellar.
+            return None
+    except OSError:
+        pass
     pinned = pin(name) if any(n == name for n, _ in GO_TOOLS) else None
     if name in MIN_VERSIONS or (pinned and pinned != "latest"):
         why = version_problem(get_version(name), MIN_VERSIONS.get(name), pinned)
@@ -1671,7 +1679,6 @@ def outdated_reason(name: str) -> Optional[str]:
             return why
     flag = NEW_FLAG.get(name)
     if flag and (not pinned or pinned == "latest"):
-        p = which_plus(name)
         if p:
             _, out = run([p, "-h"], capture=True, timeout=6)
             if out and flag not in out:
