@@ -8,6 +8,7 @@
   <img alt="Works on Linux and macOS" src="https://img.shields.io/badge/Linux%20%7C%20macOS-works-555555?logo=linux&logoColor=white">
   <img alt="49 tools" src="https://img.shields.io/badge/tools-49-2563eb">
   <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-1f6feb">
+  <a href="https://github.com/manishjan1811/Vaptools/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/manishjan1811/Vaptools/actions/workflows/tests.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -35,7 +36,7 @@ Setting up security tools by hand takes hours. **Vaptools does it with one comma
 
 - ⚡ It installs up to **49 free tools** for web security testing
 - ✅ It **starts each tool once** to prove that it really works
-- 🔧 It **fixes** tools that are installed but broken
+- 🔧 It **fixes** tools that are installed but broken, and **upgrades** tools that are too old (like dalfox v1)
 - 🔁 You can stop it at any time. Run it again, and it continues where it stopped
 
 Vaptools is made for **[Bugbro](https://github.com/manishjan1811/Bugbro)**, our website scanner. You can also use it on its own.
@@ -107,14 +108,16 @@ The first run can take a long time, because it downloads and builds many tools. 
 |:-:|---|
 | 🟢 ✔ **green** | Installed and working |
 | 🔴 ✘ **red** | Failed. See [Problems and fixes](#-problems-and-fixes) |
+| 🟡 ▲ **yellow** | Outdated (in `--check`). A normal run upgrades it |
 | ⚪ ○ **grey** | Skipped, because you did not choose it |
 
 > [!IMPORTANT]
 > **When it finishes, close the Terminal and open a new one.** Only then can your computer find the new tools.
 
 > [!WARNING]
-> On **Ubuntu, Debian and Kali**, Vaptools first updates **all** your system packages (`apt update` and `apt upgrade`).
-> If you don't want that, run `python3 vaptools.py --no-system-packages` instead.
+> On **Ubuntu, Debian and Kali**, Vaptools refreshes the package list (`apt update`) and installs only what it needs. It does **not** upgrade your whole system unless you add `--upgrade-system`.
+> On **Arch**, it always runs `pacman -Syu` first, because Arch does not support installing packages without a full upgrade.
+> If you don't want any system packages touched, run `python3 vaptools.py --no-system-packages` instead.
 > On a **Mac**, never use `sudo` with Vaptools. Homebrew does not work as the admin user.
 
 <br>
@@ -128,7 +131,8 @@ The first run can take a long time, because it downloads and builds many tools. 
 | Choice | Tools | Command |
 |---|:-:|---|
 | 🟢 **Lite**: only the basics | 5 | `python3 vaptools.py --profile lite` |
-| 🔵 **Recon**: what Bugbro needs most | 14 | `python3 vaptools.py --profile recon` |
+| 🔵 **Recon**: the recon basics | 14 | `python3 vaptools.py --profile recon` |
+| 🐞 **Bugbro**: exactly what Bugbro's 14 steps use | 33 | `python3 vaptools.py --profile bugbro` |
 | 🟣 **Full**: everything (default) | 49 | `python3 vaptools.py` |
 | 📝 **Pick from a list** | you choose | `python3 vaptools.py --tui` |
 
@@ -230,18 +234,19 @@ Vaptools retries by itself. You can press <kbd>Ctrl</kbd> + <kbd>C</kbd> at any 
 
 | Option | What it does |
 |---|---|
-| `--check` | Read-only audit: installed, missing or broken. Changes nothing |
+| `--check` | Read-only audit: installed, missing, broken or outdated. Changes nothing |
 | `--dry-run` | Print the commands that would run. Runs nothing |
 | `--list` | Show the tool catalog and the profiles of each tool |
 | `--repair` | Quick fix for key tools only (naabu, arjun, subfinder, assetfinder, uro, SecretFinder launcher, gf patterns). A normal run heals everything |
 | `--uninstall a,b` | Remove the named tools (binary, virtualenv and source) |
 | `--prune` | Delete old repos and virtualenvs that are not in the catalog |
-| `--profile lite\|recon\|full` | How many tools to install (default: `full`) |
+| `--profile lite\|recon\|bugbro\|full` | How many tools to install (default: `full`) |
 | `--tui` | Interactive checklist to pick tools |
 | `--only a,b` | Install or check only these tools (names as in `--list`) |
 | `--tools-dir DIR` | Workspace for sources and virtualenvs (default: `~/tools`) |
 | `--bin-dir DIR` | Where commands go (default: `/usr/local/bin`; Homebrew's `bin` on macOS). Use `~/.local/bin` to install without sudo |
 | `--no-system-packages` | Never run apt, brew, dnf and so on. Only Go, pip, source and binary tools |
+| `--upgrade-system` | Also upgrade the whole OS first (`apt-get upgrade`). Off by default |
 | `-y`, `--yes` | Accept the defaults, ask nothing |
 | `--no-verify` | Skip the health check of installed tools (faster re-run) |
 | `-v`, `--verbose` | Show the raw output of every command |
@@ -263,6 +268,8 @@ PINS_FILE=pins.json python3 vaptools.py                  # pin many: {"nuclei": 
 
 A `pins.json` file next to `vaptools.py` is used by default. `AQUATONE_VER`, `RUSTSCAN_VER` and `FINDOMAIN_VER` pin the special binaries.
 
+If an installed Go tool is not the pinned version, `--check` shows it as **outdated**, and a normal run installs the pinned version.
+
 </details>
 
 <details>
@@ -272,7 +279,7 @@ A `pins.json` file next to `vaptools.py` is used by default. `AQUATONE_VER`, `RU
 | Code | Meaning |
 |:-:|---|
 | `0` | Everything is OK |
-| `1` | Something failed, is broken or is missing |
+| `1` | Something failed, is broken, outdated or missing |
 | `2` | Fatal problem (sudo, wrong options) |
 | `3` | No network |
 | `130` | Stopped with <kbd>Ctrl</kbd> + <kbd>C</kbd> |

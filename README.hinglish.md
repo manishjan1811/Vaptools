@@ -8,6 +8,7 @@
   <img alt="Linux aur macOS pe chalta hai" src="https://img.shields.io/badge/Linux%20%7C%20macOS-works-555555?logo=linux&logoColor=white">
   <img alt="49 tools" src="https://img.shields.io/badge/tools-49-2563eb">
   <img alt="MIT License" src="https://img.shields.io/badge/License-MIT-1f6feb">
+  <a href="https://github.com/manishjan1811/Vaptools/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/manishjan1811/Vaptools/actions/workflows/tests.yml/badge.svg"></a>
 </p>
 
 <p align="center">
@@ -35,7 +36,7 @@ Security tools haath se setup karne me ghante lagte hain. **Vaptools ye kaam ek 
 
 - ⚡ Web security testing ke **49 free tools** tak install karta hai
 - ✅ Har tool ko **ek baar chala ke** check karta hai ki wo sach me kaam karta hai
-- 🔧 Jo tools install hain par toote hue hain, unhe **theek** karta hai
+- 🔧 Jo tools install hain par toote hue hain, unhe **theek** karta hai, aur bahut purane tools (jaise dalfox v1) ko **upgrade** karta hai
 - 🔁 Kabhi bhi rok sakte ho. Dobara chalao, wahin se aage badhega jahan ruka tha
 
 Vaptools hamare website scanner **[Bugbro](https://github.com/manishjan1811/Bugbro)** ke liye bana hai. Ise akele bhi use kar sakte ho.
@@ -107,14 +108,16 @@ Pehli baar me kaafi time lag sakta hai, kyunki ye bahut saare tools download aur
 |:-:|---|
 | 🟢 ✔ **hara** | Install ho gaya aur kaam kar raha hai |
 | 🔴 ✘ **laal** | Fail hua. [Problems aur unka hal](#-problems-aur-unka-hal) dekho |
+| 🟡 ▲ **peela** | Purana version (`--check` me). Normal run use upgrade kar deta hai |
 | ⚪ ○ **grey** | Skip hua, kyunki tumne use chuna nahi |
 
 > [!IMPORTANT]
 > **Khatam hone ke baad Terminal band karo aur naya kholo.** Tabhi computer naye tools dhundh payega.
 
 > [!WARNING]
-> **Ubuntu, Debian aur Kali** pe Vaptools pehle tumhare **saare** system packages update karta hai (`apt update` aur `apt upgrade`).
-> Agar ye nahi chahiye, to `python3 vaptools.py --no-system-packages` chalao.
+> **Ubuntu, Debian aur Kali** pe Vaptools sirf package list refresh karta hai (`apt update`) aur wahi install karta hai jo chahiye. Poora system tab hi upgrade hota hai jab tum `--upgrade-system` lagao.
+> **Arch** pe ye hamesha pehle `pacman -Syu` chalata hai, kyunki Arch me full upgrade ke bina packages install karna supported nahi hai.
+> Agar system packages bilkul nahi chhoone, to `python3 vaptools.py --no-system-packages` chalao.
 > **Mac** pe Vaptools ke saath kabhi `sudo` mat lagao. Homebrew admin user se kaam nahi karta.
 
 <br>
@@ -128,7 +131,8 @@ Pehli baar me kaafi time lag sakta hai, kyunki ye bahut saare tools download aur
 | Choice | Tools | Command |
 |---|:-:|---|
 | 🟢 **Lite**: sirf basic | 5 | `python3 vaptools.py --profile lite` |
-| 🔵 **Recon**: Bugbro ko sabse zyada jo chahiye | 14 | `python3 vaptools.py --profile recon` |
+| 🔵 **Recon**: recon ke basic tools | 14 | `python3 vaptools.py --profile recon` |
+| 🐞 **Bugbro**: bilkul wahi jo Bugbro ke 14 steps use karte hain | 33 | `python3 vaptools.py --profile bugbro` |
 | 🟣 **Full**: sab kuch (default) | 49 | `python3 vaptools.py` |
 | 📝 **List se khud chuno** | tumhari marzi | `python3 vaptools.py --tui` |
 
@@ -230,18 +234,19 @@ Vaptools khud retry karta hai. <kbd>Ctrl</kbd> + <kbd>C</kbd> kabhi bhi daba sak
 
 | Option | Kya karta hai |
 |---|---|
-| `--check` | Sirf audit: installed, missing ya broken. Kuch nahi badalta |
+| `--check` | Sirf audit: installed, missing, broken ya outdated. Kuch nahi badalta |
 | `--dry-run` | Jo commands chalengi wo print karta hai. Kuch chalata nahi |
 | `--list` | Tool catalog aur har tool ki profiles dikhata hai |
 | `--repair` | Sirf key tools ka quick fix (naabu, arjun, subfinder, assetfinder, uro, SecretFinder launcher, gf patterns). Normal run sab theek karta hai |
 | `--uninstall a,b` | Naam wale tools hatata hai (binary, virtualenv aur source) |
 | `--prune` | Purane repos aur virtualenvs hatata hai jo catalog me nahi hain |
-| `--profile lite\|recon\|full` | Kitne tools install karne hain (default: `full`) |
+| `--profile lite\|recon\|bugbro\|full` | Kitne tools install karne hain (default: `full`) |
 | `--tui` | Tools chunne ke liye checklist |
 | `--only a,b` | Sirf ye tools install ya check karo (naam `--list` jaise) |
 | `--tools-dir DIR` | Sources aur virtualenvs ka folder (default: `~/tools`) |
 | `--bin-dir DIR` | Commands kahan jaayein (default: `/usr/local/bin`; macOS pe Homebrew ka `bin`). Bina sudo ke liye `~/.local/bin` use karo |
 | `--no-system-packages` | apt, brew, dnf wagairah kabhi nahi chalata. Sirf Go, pip, source aur binary tools |
+| `--upgrade-system` | Pehle poora OS bhi upgrade karta hai (`apt-get upgrade`). Default me band |
 | `-y`, `--yes` | Defaults maan leta hai, kuch nahi poochta |
 | `--no-verify` | Installed tools ka health check skip karta hai (tez re-run) |
 | `-v`, `--verbose` | Har command ka raw output dikhata hai |
@@ -263,6 +268,8 @@ PINS_FILE=pins.json python3 vaptools.py                  # kai pin karo: {"nucle
 
 `vaptools.py` ke paas rakhi `pins.json` file apne aap use hoti hai. `AQUATONE_VER`, `RUSTSCAN_VER` aur `FINDOMAIN_VER` special binaries pin karte hain.
 
+Agar koi installed Go tool pinned version ka nahi hai, to `--check` use **outdated** dikhata hai, aur normal run pinned version install kar deta hai.
+
 </details>
 
 <details>
@@ -272,7 +279,7 @@ PINS_FILE=pins.json python3 vaptools.py                  # kai pin karo: {"nucle
 | Code | Matlab |
 |:-:|---|
 | `0` | Sab theek hai |
-| `1` | Kuch fail, broken ya missing hai |
+| `1` | Kuch fail, broken, outdated ya missing hai |
 | `2` | Badi problem (sudo, galat options) |
 | `3` | Internet nahi hai |
 | `130` | <kbd>Ctrl</kbd> + <kbd>C</kbd> se roka gaya |
