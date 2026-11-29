@@ -222,7 +222,7 @@ Vaptools retries by itself. You can press <kbd>Ctrl</kbd> + <kbd>C</kbd> at any 
 
 <br>
 
-## 🧑‍💻 For experts
+## 🔧 For experts
 
 <details>
 <summary><b>All options</b></summary>

@@ -222,7 +222,7 @@ Vaptools khud retry karta hai. <kbd>Ctrl</kbd> + <kbd>C</kbd> kabhi bhi daba sak
 
 <br>
 
-## 🧑‍💻 Experts ke liye
+## 🔧 Experts ke liye
 
 <details>
 <summary><b>Saare options</b></summary>
