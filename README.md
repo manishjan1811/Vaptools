@@ -289,6 +289,8 @@ A `pins.json` file next to `vaptools.py` is used by default. `AQUATONE_VER`, `RU
 
 Your tools are ready. **[Bugbro](https://github.com/manishjan1811/Bugbro)** uses them to check a website for common security problems, with a simple web page that shows every command it runs.
 
+Launching your own website? **[GoLive Check](https://github.com/manishjan1811/golive-check)** checks it before it goes live (security headers, leaked files, keys in JavaScript, SEO and privacy) with one command.
+
 <br>
 
 <p align="center">
