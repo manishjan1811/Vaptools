@@ -289,6 +289,8 @@ PINS_FILE=pins.json python3 vaptools.py                  # kai pin karo: {"nucle
 
 Tumhare tools ready hain. **[Bugbro](https://github.com/manishjan1811/Bugbro)** inhi tools se website me common security problems dhundhta hai, ek simple web page ke saath jo har chalti command dikhata hai.
 
+Apni website launch kar rahe ho? **[GoLive Check](https://github.com/manishjan1811/golive-check)** use live hone se pehle check karta hai (security headers, leaked files, JavaScript me keys, SEO aur privacy), ek command se.
+
 <br>
 
 <p align="center">
