@@ -66,7 +66,7 @@ os.environ.setdefault("PIP_DISABLE_PIP_VERSION_CHECK", "1")
 # ============================================================================
 #  CLI + UI layer (plain ANSI, no third-party dependency - works on a fresh VM)
 # ============================================================================
-VERSION = "2.0"
+VERSION = "2.1"
 DEFAULT_LOG_NOTE = "<tools-dir>/install.log"
 
 
@@ -82,7 +82,8 @@ parser.add_argument("--check", action="store_true")
 parser.add_argument("--yes", "-y", action="store_true")
 parser.add_argument("--tools-dir", default=None)
 parser.add_argument("--json", action="store_true")
-parser.add_argument("--profile", choices=["lite", "recon", "full"], default="full")
+parser.add_argument("--profile", choices=["lite", "recon", "bugbro", "full"], default="full")
+parser.add_argument("--upgrade-system", action="store_true")
 parser.add_argument("--tui", action="store_true")
 parser.add_argument("--dry-run", action="store_true")
 parser.add_argument("--self-update", action="store_true")
@@ -434,7 +435,7 @@ def summary_row(tool, status, note="-", path=None, version=None):
         SUMMARY.append(row)
 
 
-BAD_STATES = ("FAILED", "MISSING", "WARN", "BROKEN")
+BAD_STATES = ("FAILED", "MISSING", "WARN", "BROKEN", "OUTDATED")
 
 
 def exit_code() -> int:
@@ -450,7 +451,8 @@ def category_of(tool: str) -> str:
 
 
 ICON = {"OK": (GREEN, "I_OK"), "FAILED": (RED, "I_FAIL"), "MISSING": (RED, "I_FAIL"), "BROKEN": (RED, "I_FAIL"),
-        "WARN": (YELLOW, "I_WARN"), "SKIP": (GRAY, "I_SKIP"), "REMOVED": (CYAN, "I_OK"), "NOTFOUND": (YELLOW, "I_WARN")}
+        "WARN": (YELLOW, "I_WARN"), "SKIP": (GRAY, "I_SKIP"), "REMOVED": (CYAN, "I_OK"), "NOTFOUND": (YELLOW, "I_WARN"),
+        "OUTDATED": (YELLOW, "I_WARN")}
 
 
 def print_summary(final: bool = True):
@@ -478,7 +480,7 @@ def print_summary(final: bool = True):
             if r["tool"] in healed_names and r["status"] == "OK":
                 col, icon = CYAN, I_HEAL
             ver = clip(((r.get("version") or "").replace("version", "").strip() if (r.get("version") or "") != "-" else ""), 24)
-            if r["status"] in ("FAILED", "BROKEN", "MISSING", "WARN", "REMOVED", "NOTFOUND"):
+            if r["status"] in ("FAILED", "BROKEN", "MISSING", "WARN", "REMOVED", "NOTFOUND", "OUTDATED"):
                 where = f"{RED if r['status'] != 'REMOVED' else CYAN}{clip(r['note'] or r['status'], w - 36)}{NC}"
             else:
                 where = f"{GRAY}{clip(r['path'] or r['note'] or '-', w - 36)}{NC}"
@@ -564,7 +566,7 @@ Install, verify and repair a web-pentest toolset on Linux / macOS.
   {G}{ok}{N} safe to Ctrl-C and re-run: it resumes where it stopped
 
 {C}MODES{N}
-  {B}--check{N}              read-only audit: what is installed / missing / broken (changes nothing)
+  {B}--check{N}              read-only audit: what is installed / missing / broken / outdated (changes nothing)
   {B}--dry-run{N}            print the commands that would run, execute nothing
   {B}--list{N}               show the tool catalog and which profiles contain each tool
   {B}--repair{N}             quick fix for key tools only: naabu, arjun, subfinder, assetfinder, uro,
@@ -573,13 +575,18 @@ Install, verify and repair a web-pentest toolset on Linux / macOS.
   {B}--prune{N}              delete stale repos/venvs that are not in the catalog
 
 {C}SELECTION{N}
-  {B}--profile{N} lite|recon|full   lite = 5 core tools, recon = recon set, full = everything (default)
+  {B}--profile{N} lite|recon|bugbro|full
+                       lite = 5 core tools, recon = recon set, bugbro = exactly what Bugbro uses,
+                       full = everything (default)
   {B}--tui{N}                interactive checklist to pick individual tools
   {B}--only{N} a,b,c         install/verify just these tools (names as shown by --list)
   {B}--tools-dir{N} DIR      workspace for sources/venvs (default: ~/tools)
   {B}--bin-dir{N} DIR        where commands are installed (default: /usr/local/bin, on macOS: Homebrew's bin;
                        use e.g. ~/.local/bin to install without sudo)
   {B}--no-system-packages{N} never run apt/brew/dnf...: only Go/pip/source/binary tools
+  {B}--upgrade-system{N}     also upgrade the whole OS first (apt-get upgrade). Off by default, so a
+                       re-run never upgrades your system. (Arch always runs pacman -Syu, because
+                       Arch does not support installing packages without a full upgrade.)
 
 {C}BEHAVIOUR / OUTPUT{N}
   {B}-y, --yes{N}            non-interactive (accept defaults)
@@ -1000,7 +1007,8 @@ GO_TOOLS = [
     ("httprobe", f"github.com/tomnomnom/httprobe@{pin('httprobe')}"),
     ("xsschecker", f"github.com/rix4uni/xsschecker@{pin('xsschecker')}"),
     ("qsreplace", f"github.com/tomnomnom/qsreplace@{pin('qsreplace')}"),
-    ("dalfox", f"github.com/hahwul/dalfox@{pin('dalfox')}"),
+    # dalfox and getJS moved to /v2 module paths: without "/v2" Go installs the 2020-2022 v1 line.
+    ("dalfox", f"github.com/hahwul/dalfox/v2@{pin('dalfox')}"),
     ("Gxss", f"github.com/KathanP19/Gxss@{pin('Gxss')}"),
     ("katana", f"github.com/projectdiscovery/katana/cmd/katana@{pin('katana')}"),
     ("waybackurls", f"github.com/tomnomnom/waybackurls@{pin('waybackurls')}"),
@@ -1016,7 +1024,7 @@ GO_TOOLS = [
     ("nuclei", f"github.com/projectdiscovery/nuclei/v3/cmd/nuclei@{pin('nuclei')}"),
     ("subjack", f"github.com/haccer/subjack@{pin('subjack')}"),
     ("subjs", f"github.com/lc/subjs@{pin('subjs')}"),
-    ("getJS", f"github.com/003random/getJS@{pin('getJS')}"),
+    ("getJS", f"github.com/003random/getJS/v2@{pin('getJS')}"),
     ("puredns", f"github.com/d3mondev/puredns/v2@{pin('puredns')}"),
     ("kxss", f"github.com/Emoe/kxss@{pin('kxss')}"),
 ]
@@ -1056,6 +1064,11 @@ def py_bin_name(dirname: str, script: str) -> str:
 PROFILES = {
     "lite": {"httpx", "waybackurls", "assetfinder", "jq", "ripgrep"},
     "recon": {"httpx", "katana", "naabu", "waybackurls", "gauplus", "assetfinder", "nmap", "jq", "ripgrep", "curl", "subjs", "getJS", "puredns", "kxss"},
+    # Exactly the tools Bugbro's 14 steps call (bugbro.py STEP_TOOLS), nothing extra.
+    "bugbro": {"nmap", "subfinder", "findomain", "assetfinder", "httpx", "httprobe", "puredns", "aquatone",
+               "naabu", "rustscan", "feroxbuster", "waybackurls", "gauplus", "hakrawler", "arjun", "katana",
+               "ParamSpider", "waymore", "subjs", "getJS", "LinkFinder", "gf", "uro", "kxss", "dalfox", "Corsy",
+               "sqlmap", "SecretFinder", "secretfinder", "nuclei", "subjack", "jwt_tool.py", "jq", "curl"},
     "full": {name for name, _ in GO_TOOLS}
             | set(NATIVE_PKGS)
             | {"findomain", "aquatone", "rustscan", "urldedupe", "duplicut", "xlsninja", "loxs", "SecretFinder", "secretfinder", "gf", "sqlmap", "uro", "LinkFinder", "Corsy", "waymore", "ParamSpider", "jwt_tool.py"},
@@ -1103,9 +1116,10 @@ def show_list():
     last = None
     for name, cat in catalog_entries():
         if cat != last:
-            _out(f"\n  {BOLD}{cat}{NC}      {GRAY}{'lite':<6}{'recon':<7}{'full':<6}installed{NC}")
+            _out(f"\n  {BOLD}{cat}{NC}      {GRAY}{'lite':<6}{'recon':<7}{'bugbro':<8}{'full':<6}installed{NC}")
             last = cat
-        marks = "".join(f"{(GREEN + I_OK + NC) if in_set(name, PROFILES[pr]) else GRAY + I_DOT + NC}{' ' * (6 if pr != 'recon' else 7)}" for pr in ("lite", "recon", "full"))
+        pad = {"lite": 6, "recon": 7, "bugbro": 8, "full": 6}
+        marks = "".join(f"{(GREEN + I_OK + NC) if in_set(name, PROFILES[pr]) else GRAY + I_DOT + NC}{' ' * pad[pr]}" for pr in ("lite", "recon", "bugbro", "full"))
         inst = which_plus(name)
         _out(f"   {name:<16} {marks}{(GREEN + I_OK + ' ' + NC + GRAY + inst + NC) if inst else GRAY + 'not installed' + NC}")
     _out("")
@@ -1144,10 +1158,12 @@ def install_base_deps():
     if PKG_MGR == "apt":
         os.environ["DEBIAN_FRONTEND"] = "noninteractive"
         success &= run_checked([*SUDO, "apt-get", "update", "-y"], "apt update")[0]
-        success &= run_checked([*SUDO, "apt-get", "upgrade", "-y"], "apt upgrade")[0]
+        # A re-run must never upgrade the whole OS behind the user's back: opt in with --upgrade-system.
+        if args.upgrade_system:
+            success &= run_checked([*SUDO, "apt-get", "upgrade", "-y"], "apt upgrade")[0]
         success &= run_checked([*SUDO, "dpkg", "--configure", "-a"], "dpkg configure")[0]
         success &= run_checked([
-            "sudo", "apt-get", "install", "-y",
+            *SUDO, "apt-get", "install", "-y",
             "zip", "unzip", "wget", "curl", "git", "ca-certificates", "build-essential", "cmake",
             "python3", "python3-pip", "python3-venv", "pkg-config", "jq", "ripgrep"
         ], "apt install base packages")[0]
@@ -1160,23 +1176,25 @@ def install_base_deps():
     elif PKG_MGR == "dnf":
         success &= run_checked([*SUDO, "dnf", "groupinstall", "-y", "Development Tools"], "dnf groupinstall Development Tools")[0]
         success &= run_checked([
-            "sudo", "dnf", "install", "-y", "zip", "unzip", "wget", "curl", "git", "cmake",
+            *SUDO, "dnf", "install", "-y", "zip", "unzip", "wget", "curl", "git", "cmake",
             "python3", "python3-pip", "python3-virtualenv", "pkgconf-pkg-config", "jq", "ripgrep"
         ], "dnf install base packages")[0]
     elif PKG_MGR == "pacman":
+        # Arch does not support partial upgrades (installing after -Sy without -u can break the
+        # system), so a full sync + upgrade before installing is the correct and only safe order.
         success &= run_checked([*SUDO, "pacman", "-Syu", "--noconfirm"], "pacman full upgrade")[0]
         success &= run_checked([
-            "sudo", "pacman", "-S", "--noconfirm", "base-devel", "zip", "unzip", "wget", "curl",
+            *SUDO, "pacman", "-S", "--needed", "--noconfirm", "base-devel", "zip", "unzip", "wget", "curl",
             "git", "cmake", "python", "python-pip", "pkgconf", "jq", "ripgrep"
         ], "pacman install base packages")[0]
     elif PKG_MGR == "apk":
         success &= run_checked([
-            "sudo", "apk", "add", "--no-cache", "build-base", "zip", "unzip", "wget", "curl",
+            *SUDO, "apk", "add", "--no-cache", "build-base", "zip", "unzip", "wget", "curl",
             "git", "cmake", "python3", "py3-pip", "py3-virtualenv", "pkgconf", "jq", "ripgrep"
         ], "apk install base packages")[0]
     elif PKG_MGR == "zypper":
         success &= run_checked([
-            "sudo", "zypper", "--non-interactive", "install", "-y", "zip", "unzip", "wget", "curl", "git",
+            *SUDO, "zypper", "--non-interactive", "install", "-y", "zip", "unzip", "wget", "curl", "git",
             "cmake", "python3", "python3-pip", "python3-virtualenv", "pkgconf", "gcc", "gcc-c++",
             "make", "jq", "ripgrep"
         ], "zypper install base packages")[0]
@@ -1380,7 +1398,8 @@ def setup_go_env():
     lines = [
         'export GOPATH="$HOME/go"',
         'export GOBIN="$GOPATH/bin"',
-        'export PATH="$PATH:$GOBIN:/usr/local/go/bin:$HOME/.cargo/bin"',
+        # prepend, so our Go tools win over same-named programs (e.g. the python 'httpx' CLI)
+        'export PATH="$GOBIN:/usr/local/go/bin:$HOME/.cargo/bin:$PATH"',
     ]
     candidates = [Path(USER_HOME) / ".bashrc", Path(USER_HOME) / ".zshrc", Path(USER_HOME) / ".profile"]
     for pf in candidates:
@@ -1390,6 +1409,25 @@ def setup_go_env():
     ok1, _ = run_checked(["bash", "-c", shell_export_prefix() + 'go env -w GOPATH="$GOPATH"'], "persist GOPATH with go env")
     return ok1
 
+
+def disk_preflight():
+    """Warn early when the disk is nearly full: Go's module cache plus the tools need a few GB."""
+    need_gb = 1 if (args.only or args.profile == "lite") else 4
+    try:
+        probe = Path(TOOLS_DIR)
+        while not probe.exists() and probe != probe.parent:
+            probe = probe.parent
+        free_gb = shutil.disk_usage(str(probe)).free / 1e9
+    except OSError:
+        return
+    ENV_INFO["disk_free_gb"] = round(free_gb, 1)
+    if free_gb < need_gb:
+        warn(f"Only {free_gb:.1f} GB free on the disk of {TOOLS_DIR}; this install needs about {need_gb} GB "
+             f"(Go module cache + tools). Free some space if installs fail with 'no space left on device'.")
+
+
+if not READ_ONLY and not DRY_RUN:
+    disk_preflight()
 
 if not READ_ONLY:
     title("Go toolchain")
@@ -1592,16 +1630,77 @@ def remove_tool(name: str, path: Optional[str] = None):
 
 CLASH = {}   # tool name -> path of the unrelated program that shadows it
 
+# Oldest version we still accept. Older installs "start fine" but are a different, outdated tool line
+# (e.g. dalfox v1.2 from 2020 lacks flags Bugbro and current docs use), so a normal run upgrades them.
+MIN_VERSIONS = {"dalfox": "2.0.0"}
+# Tools that print no reliable version: a flag that only the current major version has.
+NEW_FLAG = {"getJS": "-threads"}
+
+
+def _vtuple(v: str) -> Tuple[int, ...]:
+    """'v2.13.1' / '2.13.1-dev' -> (2, 13, 1). Non-numeric parts end the tuple."""
+    out = []
+    for part in re.split(r"[.\-+]", str(v).strip().lstrip("vV")):
+        if not part.isdigit():
+            break
+        out.append(int(part))
+    return tuple(out)
+
+
+def version_problem(installed: str, minimum: Optional[str], pinned: Optional[str]) -> Optional[str]:
+    """Why an installed version is not acceptable, or None. Unknown versions ('-') are never flagged."""
+    if not installed or installed == "-" or not _vtuple(installed):
+        return None
+    if pinned and pinned != "latest" and _vtuple(pinned):
+        if _vtuple(installed) != _vtuple(pinned):
+            return f"version {installed}, but pins ask for {pinned.lstrip('vV')}"
+        return None
+    if minimum and _vtuple(installed) < _vtuple(minimum):
+        return f"version {installed} is older than {minimum}"
+    return None
+
+
+def outdated_reason(name: str) -> Optional[str]:
+    """Installed but outdated (or not the pinned version)? Read-only; never changes anything."""
+    if DRY_RUN or args.no_verify:
+        return None
+    p = which_plus(name)
+    try:
+        if p and "/Cellar/" in os.path.realpath(p):
+            # Homebrew keeps its own formulae current (`brew upgrade`), and pins are for Go installs.
+            # Replacing a Homebrew-managed binary by hand would write through its symlink into the Cellar.
+            return None
+    except OSError:
+        pass
+    pinned = pin(name) if any(n == name for n, _ in GO_TOOLS) else None
+    if name in MIN_VERSIONS or (pinned and pinned != "latest"):
+        why = version_problem(get_version(name), MIN_VERSIONS.get(name), pinned)
+        if why:
+            return why
+    flag = NEW_FLAG.get(name)
+    if flag and (not pinned or pinned == "latest"):
+        if p:
+            _, out = run([p, "-h"], capture=True, timeout=6)
+            if out and flag not in out:
+                return f"old version (its help has no {flag} flag)"
+    return None
+
 
 def present_and_healthy(name: str) -> bool:
-    """True when `name` is installed AND starts correctly.
-    Installed-but-broken tools are removed (HEALED list) and False is returned so the caller reinstalls."""
+    """True when `name` is installed AND starts correctly AND is not outdated.
+    Installed-but-broken or outdated tools are removed (HEALED list) and False is returned so the caller reinstalls."""
     p = which_plus(name)
     if not p:
         return False
     healthy, why = probe_health(name)
     if healthy:
-        return True
+        old = outdated_reason(name)
+        if not old:
+            return True
+        warn(f"{name}: found at {p} but OUTDATED ({old}) -> upgrading")
+        HEALED.append((name, f"outdated: {old}"))
+        remove_tool(name, p)
+        return False
     if why.startswith("different program"):
         # never delete someone else's program; install ours to ~/go/bin and say so
         warn(f"{name}: {p} is a different program with the same name - keeping it, installing ours next to it")
@@ -1640,6 +1739,10 @@ def do_check_mode():
                 healthy, why = probe_health(name)
                 if not healthy:
                     summary_row(name, "BROKEN", note=f"{why}  (a normal run reinstalls it)", path=p)
+                    continue
+                old = outdated_reason(name)
+                if old:
+                    summary_row(name, "OUTDATED", note=f"{old}  (a normal run upgrades it)", path=p)
                     continue
             ver = get_version(name)
             summary_row(name, "OK", path=p, version=(ver if ver != "-" else None))
